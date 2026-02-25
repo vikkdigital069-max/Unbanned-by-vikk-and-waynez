@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Unbanned - by vikk and waynez</title>
+    <style>
+        /* CSS DASAR & PENGUNCI LAYAR */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: #000;
+            font-family: 'Courier New', Courier, monospace;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Video Background Utama */
+        #bg-video {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; object-fit: cover; filter: brightness(0.3);
+        }
+
+        .wrapper { display: flex; justify-content: center; align-items: center; height: 100vh; }
+
+        /* Bingkai HP (Phone Frame) */
+        .phone-frame {
+            width: 350px; height: 650px; border: 3px solid #fff; border-radius: 40px;
+            padding: 15px; display: flex; flex-direction: column; box-sizing: border-box;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px);
+        }
+
+        /* Kotak Media (Video/Gambar) */
+        .box-container {
+            width: 100%; height: 200px; border: 2px solid #fff; border-radius: 15px;
+            margin-bottom: 20px; overflow: hidden;
+        }
+        .box-container video, .box-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Gaya Tombol */
+        .btn {
+            width: 100%; background: transparent; color: #fff; border: 2px solid #fff;
+            border-radius: 15px; padding: 12px; margin-bottom: 12px;
+            font-size: 16px; font-family: inherit; cursor: pointer; transition: 0.2s;
+        }
+
+        /* Kunci Tombol Misi (Sekali Klik) */
+        .btn:disabled {
+            border-color: #4ade80 !important;
+            color: #4ade80 !important;
+            cursor: default;
+            opacity: 1;
+        }
+
+        /* Tombol Mulai Aktif */
+        #btn-start { opacity: 0.3; cursor: not-allowed; }
+        #btn-start.active { opacity: 1; cursor: pointer; background: #fff; color: #000; }
+
+        /* UI Dashboard */
+        .select-style {
+            width: 100%; background: #000; color: #fff; border: 2px solid #fff;
+            border-radius: 15px; padding: 12px; margin-bottom: 12px;
+            font-family: inherit; font-size: 16px; outline: none; text-align: center;
+        }
+
+        #wa-input {
+            width: 90%; padding: 10px; margin: 0 auto 10px auto;
+            background: none; border: 1px solid #fff; color: #fff;
+            text-align: center; display: block; border-radius: 10px; outline: none;
+        }
+
+        /* Layar-layar */
+        #home-screen, #loading-screen, #dashboard-screen { display: none; flex-direction: column; height: 100%; }
+
+        /* POSISI LOADING DI TENGAH */
+        #loading-screen {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Navigasi Bawah (Persis Foto) */
+        .bottom-bar {
+            border: 2px solid #fff; border-radius: 15px;
+            display: flex; justify-content: space-between; padding: 8px; margin-top: 10px;
+            gap: 5px;
+        }
+        .nav-box {
+            border: 1px solid #fff; border-radius: 8px; padding: 5px 2px;
+            font-size: 10px; text-transform: uppercase; cursor: pointer;
+            flex: 1; text-align: center; white-space: nowrap;
+        }
+
+        .purple { color: #a855f7; }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop id="bg-video">
+        <source src="bg.mp4" type="video/mp4">
+    </video>
+
+    <div class="wrapper">
+        <div class="phone-frame">
+            
+            <div id="home-screen" style="display: flex;">
+                <div class="box-container"><video src="secren.mp4" autoplay loop muted playsinline></video></div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h1 style="margin:0;">Unbanned</h1>
+                    <p style="font-size: 10px; opacity:0.8;">By vikk Dev and Waynez</p>
+                </div>
+                <button class="btn" id="f1" onclick="follow('https://www.tiktok.com/@vikk.digital.store.id', 'f1')">Folow 1</button>
+                <button class="btn" id="f2" onclick="follow('https://www.tiktok.com/@wayznez_92', 'f2')">Folow 2</button>
+                <div style="width:60%; height:8px; border:1px solid #fff; border-radius:10px; margin:10px auto;"></div>
+                <button class="btn" id="btn-start" onclick="runLoading()" disabled>Mulai</button>
+            </div>
+
+            <div id="loading-screen">
+                <div class="box-container" style="height: 250px; margin-bottom: 15px;">
+                    <video id="vid-load" src="loading.mp4" playsinline></video>
+                </div>
+                <h2 style="text-align: center; letter-spacing: 4px; margin: 0; color: white;">Loading...</h2>
+            </div>
+
+            <div id="dashboard-screen">
+                <div class="box-container"><img src="logo.jpg" alt="Logo"></div>
+                <div style="border: 2px solid #fff; border-radius: 20px; padding: 15px; text-align: center; flex-grow: 1;">
+                    <h2 style="margin-top: 0;">Unbug <span class="purple">👾</span></h2>
+                    <input type="text" id="wa-input" placeholder="Masukkan Nomor WA">
+                    
+                    <select id="bug-choice" class="select-style">
+                        <option value="" disabled selected>Selec unbug 💀</option>
+                        <option value="Permaned Hard">Permaned Hard</option>
+                    </select>
+
+                    <button class="btn" onclick="processSend()">Send Unbug <span class="purple">👾</span></button>
+                </div>
+
+                <div class="bottom-bar">
+                    <div class="nav-box">UNBUG</div>
+                    <div class="nav-box" onclick="location.reload()">Log out</div>
+                    <div class="nav-box" onclick="window.open('https://vikkdeploy-v2.netlify.app/', '_blank')">Deploy</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let task1 = false, task2 = false;
+
+        // Fungsi Follow - Sekali klik langsung Kunci (Disabled)
+        function follow(url, id) {
+            window.open(url, '_blank');
+            const b = document.getElementById(id);
+            b.disabled = true;
+            b.innerText = 'Selesai ✓';
+            
+            if(id === 'f1') task1 = true;
+            if(id === 'f2') task2 = true;
+            
+            if(task1 && task2) {
+                const start = document.getElementById('btn-start');
+                start.disabled = false; start.classList.add('active');
+            }
+        }
+
+        // Fungsi Loading - Berhenti otomatis saat video selesai
+        function runLoading() {
+            document.getElementById('home-screen').style.display = 'none';
+            const screen = document.getElementById('loading-screen');
+            const v = document.getElementById('vid-load');
+            screen.style.display = 'flex';
+            v.play();
+            v.onended = () => {
+                screen.style.display = 'none';
+                document.getElementById('dashboard-screen').style.display = 'flex';
+            };
+        }
+
+        // Fungsi Kirim & Redirect Email
+        function processSend() {
+            const num = document.getElementById('wa-input').value;
+            const bug = document.getElementById('bug-choice').value;
+            
+            if(!num || !bug) {
+                alert("Harap masukkan nomor WA dan pilih tipe unbug!");
+                return;
+            }
+
+            alert("Proses pengiriman Unbug...");
+            
+            setTimeout(() => {
+                alert("Pengiriman sukses!");
+                // Format Email ke support@whatsapp.com
+                const mailTarget = "support@whatsapp.com";
+                const subject = "Bantuan Akun WhatsApp";
+                const bodyMsg = `Halo Tim Dukungan,\n\nNomor saya ${num} telah dinonaktifkan. Mohon bantuan untuk memulihkannya.\n\nTipe Masalah: ${bug}\n\nTerima kasih.`;
+                
+                window.location.href = `mailto:${mailTarget}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyMsg)}`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
